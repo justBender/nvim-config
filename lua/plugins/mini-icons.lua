@@ -105,6 +105,7 @@ return {
 				sh = { glyph = "󱆃", hl = "ShellIcon" },
 				bash = { glyph = "", hl = "ShellIcon" },
 				wasm = { glyph = "", hl = "WasmIcon" },
+				scm = { hl = "ScmIcon" },
 			}
 			opts.filetype = {
 				["lua"] = { hl = "LuaIcon" },

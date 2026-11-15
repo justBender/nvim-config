@@ -28,6 +28,7 @@ local c = {
 	caddyfile_icon = "#23b539",
 	shell_icon = "#81876F",
 	wasm_icon = "#745ff9",
+	scm_icon = "#000000",
 }
 
 local function apply()
@@ -153,6 +154,10 @@ local function apply()
 
 	vim.api.nvim_set_hl(0, "WasmIcon", {
 		fg = c.wasm_icon,
+	})
+
+	vim.api.nvim_set_hl(0, "ScmIcon", {
+		fg = c.scm_icon,
 	})
 end
 
