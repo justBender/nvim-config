@@ -73,6 +73,7 @@ local c = {
 	html_tag_attribute = "#1eb540",
 	html_string = "#17c6a3",
 	html_string_special_hmtl_url = "#A5C261",
+	markup = "#F9FAF4",
 }
 
 -- Core UI
@@ -341,3 +342,5 @@ hl("@string.html", { fg = c.html_string })
 hl("@tag.html", { fg = c.html_tag })
 hl("@tag.attribute.html", { fg = c.html_tag_attribute })
 hl("@string.special.html.url", { fg = c.html_string_special_hmtl_url })
+hl("@spell.markup", { fg = c.markup })
+hl("@spell", { fg = c.markup })

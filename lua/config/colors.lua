@@ -32,6 +32,10 @@ local c = {
 }
 
 local function apply()
+	vim.api.nvim_set_hl(0, "Pmenu", {
+		fg = "#cccccc",
+		bg = "#202124",
+	})
 	vim.api.nvim_set_hl(0, "DirectoryIcon", {
 		fg = c.directory_1,
 	})
