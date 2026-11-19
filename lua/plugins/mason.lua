@@ -3,7 +3,7 @@ return {
 		"mason-org/mason.nvim",
 		opts = {
 			firewall = {
-				enabled = true,
+				enabled = false,
 				auto_managed = false,
 			},
 			ui = {
