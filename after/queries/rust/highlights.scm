@@ -1,7 +1,3 @@
-; Forked from https://github.com/tree-sitter/tree-sitter-rust
-; Copyright (c) 2017 Maxim Sokolov
-; Licensed under the MIT license.
-; Identifier conventions
 ; Identifier conventions
 ;(shebang) @keyword.directive
 ;
@@ -589,19 +585,14 @@
 ;      (raw_string_literal
 ;        (string_content) @string.regexp))))
 
-; test
+; extends
 
+; Treat "type" as an HTML attribute when it is
+; incorrectly parsed as a Rust keyword inside html!.
 (macro_invocation
-  macro: (identifier) @macro_name
-  (token_tree) @injection.content
-  (#eq? @macro_name "html")
-  (#set! injection.language "html")
-  (#set! injection.include-children))
+  macro: (identifier) @_macro_name
+  (token_tree
+    (type) @tag.attribute.html
+  )
+  (#eq? @_macro_name "html"))
 
-(macro_invocation
-  macro: (scoped_identifier
-    name: (identifier) @macro_name)
-  (token_tree) @injection.content
-  (#eq? @macro_name "html")
-  (#set! injection.language "html")
-  (#set! injection.include-children))

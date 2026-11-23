@@ -2,6 +2,14 @@ local M = {}
 
 local error_ns = vim.api.nvim_create_namespace("CustomYewHtmlHighlights")
 
+vim.api.nvim_set_hl(0, "YewHtmlAttribute", {
+	fg = "#c792ea",
+	bold = false,
+	italic = false,
+	underline = false,
+	nocombine = true,
+})
+
 local function set_highlight(buf, row, start_col, end_col, group)
 	if end_col <= start_col then
 		return
@@ -12,6 +20,7 @@ local function set_highlight(buf, row, start_col, end_col, group)
 		end_col = end_col,
 		hl_group = group,
 		priority = 220,
+		hl_mode = "replace",
 	})
 end
 
@@ -137,6 +146,174 @@ local function highlight_rust_punctuation(buf, parser)
 	end)
 end
 
+-- Correct Rust's false-positive `type` keyword capture
+-- when it is actually an HTML attribute inside Yew's html! macro.
+local function highlight_rust_html_attributes(buf, parser)
+	parser:for_each_tree(function(tree, langtree)
+		if langtree:lang() ~= "rust" then
+			return
+		end
+
+		local function visit(node)
+			if node:type() == "type" then
+				local start_row, start_col, end_row, end_col = node:range()
+
+				if start_row == end_row and end_col > start_col then
+					-- Find the enclosing html! macro invocation.
+					local parent = node:parent()
+					local inside_html_macro = false
+
+					while parent do
+						if parent:type() == "macro_invocation" then
+							local macro_node = parent:child(0)
+
+							if macro_node and vim.treesitter.get_node_text(macro_node, buf) == "html" then
+								inside_html_macro = true
+								break
+							end
+						end
+
+						parent = parent:parent()
+					end
+
+					if inside_html_macro then
+						local captures = vim.treesitter.get_captures_at_pos(buf, start_row, start_col)
+
+						for _, capture in ipairs(captures) do
+							if capture.lang == "html" and capture.capture == "tag.attribute" then
+								set_highlight(buf, start_row, start_col, end_col, "YewHtmlAttribute")
+
+								break
+							end
+						end
+					end
+				end
+			end
+
+			for i = 0, node:child_count() - 1 do
+				visit(node:child(i))
+			end
+		end
+
+		visit(tree:root())
+	end)
+end
+
+-- Correct Rust identifiers that are actually HTML attribute names.
+-- Determine their position from the surrounding HTML tag rather
+-- than relying on HTML Tree-sitter captures.
+
+local function highlight_rust_html_variable_attributes(buf, parser)
+	parser:for_each_tree(function(tree, langtree)
+		if langtree:lang() ~= "rust" then
+			return
+		end
+
+		local function visit(node)
+			if node:type() == "identifier" then
+				local start_row, start_col, end_row, end_col = node:range()
+
+				if start_row == end_row and end_col > start_col then
+					local parent = node:parent()
+					local token_tree = nil
+					local inside_html_macro = false
+
+					while parent do
+						if parent:type() == "token_tree" and not token_tree then
+							token_tree = parent
+						elseif parent:type() == "macro_invocation" then
+							local macro_node = parent:child(0)
+
+							if macro_node and vim.treesitter.get_node_text(macro_node, buf) == "html" then
+								inside_html_macro = true
+								break
+							end
+						end
+
+						parent = parent:parent()
+					end
+
+					if inside_html_macro and token_tree then
+						local line = vim.api.nvim_buf_get_lines(buf, start_row, start_row + 1, false)[1] or ""
+
+						local name = line:sub(start_col + 1, end_col)
+						local before = line:sub(1, start_col)
+						local after = line:sub(end_col + 1)
+
+						-- An attribute name must be followed by "="
+						-- and preceded by whitespace.
+						local looks_like_attribute = name:match("^[%a_][%w_]*$")
+							and before:sub(-1):match("%s")
+							and after:match("^%s*=")
+
+						if looks_like_attribute then
+							local tree_start_row, tree_start_col = token_tree:range()
+							local text = vim.treesitter.get_node_text(token_tree, buf)
+							local lines = vim.split(text, "\n", { plain = true })
+
+							local offset = start_col - tree_start_col
+
+							for i = 1, start_row - tree_start_row do
+								offset = offset + #lines[i] + 1
+							end
+
+							-- Skip the outer opening brace of the macro token tree.
+							local prefix = text:sub(2, offset)
+
+							local in_tag = false
+							local expression_depth = 0
+							local quote = nil
+							local escaped = false
+
+							for i = 1, #prefix do
+								local char = prefix:sub(i, i)
+
+								if quote then
+									if escaped then
+										escaped = false
+									elseif char == "\\" then
+										escaped = true
+									elseif char == quote then
+										quote = nil
+									end
+								elseif expression_depth > 0 then
+									if char == '"' then
+										quote = '"'
+									elseif char == "{" then
+										expression_depth = expression_depth + 1
+									elseif char == "}" then
+										expression_depth = expression_depth - 1
+									end
+								elseif in_tag then
+									if char == '"' or char == "'" then
+										quote = char
+									elseif char == "{" then
+										expression_depth = 1
+									elseif char == ">" then
+										in_tag = false
+									end
+								elseif char == "<" then
+									in_tag = true
+								end
+							end
+
+							if in_tag and expression_depth == 0 and quote == nil then
+								set_highlight(buf, start_row, start_col, end_col, "YewHtmlAttribute")
+							end
+						end
+					end
+				end
+			end
+
+			for i = 0, node:child_count() - 1 do
+				visit(node:child(i))
+			end
+		end
+
+		visit(tree:root())
+	end)
+end
+
 local function highlight_html_errors(buf)
 	if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then
 		return
@@ -206,8 +383,9 @@ local function highlight_html_errors(buf)
 		visit(tree:root())
 	end)
 
-	-- Restore Rust punctuation where the HTML injection overlaps it.
 	highlight_rust_punctuation(buf, parser)
+	highlight_rust_html_attributes(buf, parser)
+	highlight_rust_html_variable_attributes(buf, parser)
 end
 
 function M.setup()
