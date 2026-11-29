@@ -8,7 +8,7 @@ local c = {
 	css_icon = "#264de4",
 	toml_icon = "#9c4221",
 	json_icon = "#eed49f",
-	snacks_picker = "#2B2D30",
+	snacks_picker = "#21206b",
 	snacks_picker_dir = "#FFFFFF",
 	snacks_picker_file = "#FFFFFF",
 	diagnostic_warn = "#FCD600",
@@ -22,6 +22,7 @@ local c = {
 	git_icon = "#F1502F",
 	yaml_icon = "#cb171e",
 	snacks_picker_path_ignored = "#8C92AC",
+	snacks_picker_git_msg = "#8C92AC",
 	png_icon = "#FFFFFF",
 	jpeg_icon = "#FFFFFF",
 	env_icon = "#FFFFFF",
@@ -162,6 +163,10 @@ local function apply()
 
 	vim.api.nvim_set_hl(0, "ScmIcon", {
 		fg = c.scm_icon,
+	})
+
+	vim.api.nvim_set_hl(0, "SnacksPickerGitMsg", {
+		fg = c.snacks_picker_git_msg,
 	})
 end
 

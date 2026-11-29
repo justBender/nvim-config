@@ -261,6 +261,8 @@ local function highlight_rust_html_variable_attributes(buf, parser)
 							local prefix = text:sub(2, offset)
 
 							local in_tag = false
+							local tag_name = ""
+							local reading_tag_name = false
 							local expression_depth = 0
 							local quote = nil
 							local escaped = false
@@ -291,13 +293,24 @@ local function highlight_rust_html_variable_attributes(buf, parser)
 										expression_depth = 1
 									elseif char == ">" then
 										in_tag = false
+										reading_tag_name = false
+									elseif reading_tag_name then
+										if char:match("[%w:_%-]") then
+											tag_name = tag_name .. char
+										elseif char:match("%s") or char == "/" then
+											reading_tag_name = false
+										else
+											reading_tag_name = false
+										end
 									end
 								elseif char == "<" then
 									in_tag = true
+									tag_name = ""
+									reading_tag_name = true
 								end
 							end
 
-							if in_tag and expression_depth == 0 and quote == nil then
+							if in_tag and tag_name:match("^[a-z]") and expression_depth == 0 and quote == nil then
 								set_highlight(buf, start_row, start_col, end_col, "YewHtmlAttribute")
 							end
 						end

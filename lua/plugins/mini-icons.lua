@@ -106,6 +106,7 @@ return {
 				bash = { glyph = "", hl = "ShellIcon" },
 				wasm = { glyph = "", hl = "WasmIcon" },
 				scm = { hl = "ScmIcon" },
+				gz = { hl = "SnacksPickerFile" },
 			}
 			opts.filetype = {
 				["lua"] = { hl = "LuaIcon" },
