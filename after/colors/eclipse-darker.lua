@@ -14,7 +14,7 @@ end
 vim.g.colors_name = "eclipse-darker"
 
 local c = {
-	bg = "#0d0c51",
+	bg = "#1b0a44",
 	current_line = "#2B2D30",
 	fg = "#cccccc",
 	line_number = "#454B4E",
