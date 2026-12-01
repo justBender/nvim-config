@@ -1,0 +1,55 @@
+-- return {
+-- 	bg = "#1b0a44",
+-- 	current_line = "#2B2D30",
+-- 	fg = "#cccccc",
+-- 	line_number = "#454B4E",
+-- 	selection_bg = "#303849",
+-- 	selection_fg = "#A9BBBB",
+--
+-- 	search = "#1B6291",
+-- 	find_scope = "#1e789b",
+-- 	bracket = "#F9FAF4",
+-- 	search_result = "#5E5E5E",
+--
+-- 	debug = "#5A5A5A",
+-- 	error = "#E11E46",
+-- 	muted = "#808080",
+--
+-- 	doc_link = "#a99c8c",
+-- 	doc_tag = "#9a8c7c",
+-- 	keyword = "#cc6c1d",
+-- 	operator = "#e6e6fa",
+--
+-- 	number = "#6897bb",
+-- 	string = "#17c6a3",
+--
+-- 	argument = "#79abff",
+-- 	constant = "#9876AA",
+-- 	field = "#66e1f8",
+-- 	inherited_field = "#8f8fbf",
+-- 	local_variable = "#a9b7c6",
+-- 	static_field = "#6da1ab",
+--
+-- 	rust_selfType = "#cc6c1d",
+-- 	rust_self = "#d98eb3",
+--
+-- 	abstract_method = "#80f6a7",
+-- 	free_function_decl = "#1eb540",
+-- 	free_function_call = "#ffc66d",
+-- 	method_decl = "#1eb540",
+-- 	method_call = "#ffc66d",
+-- 	trait_method_decl = "#ffc66d",
+-- 	trait_function_decl = "#96ec3f",
+--
+-- 	class = "#86985D",
+-- 	enum = "#86985D",
+-- 	enum_member = "#6da1ab",
+-- 	interface = "#8d91dc",
+-- 	macro = "#4eade5",
+-- 	derive_macro = "#bbb529",
+-- 	annotation = "#a0a0a0",
+-- 	annotation_key = "#eb4b64",
+-- 	template_argument = "#b166da",
+-- 	template_parameter = "#bfa4a4",
+-- 	proc_macro = "#a0a0a0",
+-- }

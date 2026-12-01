@@ -112,6 +112,14 @@ return {
 					},
 				},
 			},
+			terminal = {
+				win = {
+					height = 8,
+					keys = {
+						q = false,
+					},
+				},
+			},
 			bigfile = { enabled = true },
 			dashboard = { enabled = true },
 			explorer = { enabled = true },
