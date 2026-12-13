@@ -100,6 +100,7 @@ return {
 						Variable = "󰀫 ",
 					},
 				},
+				-- only the git status icon is highlighted
 				formatters = {
 					file = {
 						git_status_hl = false,
@@ -112,6 +113,8 @@ return {
 					},
 				},
 			},
+			-- to enable a fixed terminal height at startup
+			-- and disable q to not close the terminal accidentally
 			terminal = {
 				win = {
 					height = 8,

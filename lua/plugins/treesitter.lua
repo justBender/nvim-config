@@ -24,8 +24,8 @@ return {
 		event = { "LazyFile", "VeryLazy" },
 		cmd = { "TSUpdate", "TSInstall", "TSLog", "TSUninstall" },
 		opts_extend = { "ensure_installed" },
-		---@alias lazyvim.TSFeat { enable?: boolean, disable?: string[] }
-		---@class lazyvim.TSConfig: TSConfig
+		-- @alias lazyvim.TSFeat { enable?: boolean, disable?: string[] }
+		-- @class lazyvim.TSConfig: TSConfig
 		opts = {
 			ensure_installed = {
 				"awk",
